@@ -1,0 +1,289 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *, .amoled, .amoled *));
+@custom-variant amoled (&:where(.amoled, .amoled *));
+
+@theme {
+  --font-display: "Sora", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --canvas: #eff4f3;
+  --canvas-deep: #e4ecea;
+  --ink: #0f1719;
+  --ink-muted: #4b5b60;
+  --ink-subtle: #64747a;
+  --glass: rgba(255, 255, 255, 0.74);
+  --glass-strong: rgba(255, 255, 255, 0.88);
+  --glass-inset: rgba(241, 246, 245, 0.72);
+  --glass-border: rgba(15, 23, 25, 0.085);
+  --glass-highlight: rgba(255, 255, 255, 0.92);
+  --glass-shadow: 0 8px 32px -12px rgba(15, 23, 25, 0.09), 0 1px 2px rgba(15, 23, 25, 0.04);
+  --accent: #0b7a68;
+  --accent-hover: #086354;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(11, 122, 104, 0.12);
+  --accent-glow: rgba(11, 122, 104, 0.28);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #080d0e;
+  --canvas-deep: #050809;
+  --ink: #ecf2f1;
+  --ink-muted: #9eb0b3;
+  --ink-subtle: #788b8f;
+  --glass: rgba(16, 24, 26, 0.72);
+  --glass-strong: rgba(20, 30, 33, 0.88);
+  --glass-inset: rgba(11, 17, 19, 0.76);
+  --glass-border: rgba(255, 255, 255, 0.095);
+  --glass-highlight: rgba(255, 255, 255, 0.14);
+  --glass-shadow: 0 12px 40px -14px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+  --accent: #2ec4a6;
+  --accent-hover: #3fd4b6;
+  --accent-fg: #041612;
+  --accent-soft: rgba(46, 196, 166, 0.14);
+  --accent-glow: rgba(46, 196, 166, 0.32);
+  color-scheme: dark;
+}
+
+.amoled {
+  --canvas: #000000;
+  --canvas-deep: #000000;
+  --ink: #f3f7f6;
+  --ink-muted: #a1b0b3;
+  --ink-subtle: #768589;
+  --glass: rgba(10, 13, 14, 0.84);
+  --glass-strong: rgba(14, 18, 20, 0.94);
+  --glass-inset: rgba(5, 7, 8, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.11);
+  --glass-highlight: rgba(255, 255, 255, 0.17);
+  --glass-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+  --accent: #32d1b2;
+  --accent-hover: #4be0c3;
+  --accent-fg: #03120f;
+  --accent-soft: rgba(50, 209, 178, 0.15);
+  --accent-glow: rgba(50, 209, 178, 0.36);
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--canvas);
+    color: var(--ink);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .dark body,
+  .amoled body {
+    letter-spacing: 0.008em;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    outline-color: var(--accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Living Glass surface primitives (single-elevation, compositor-friendly) */
+.glass-surface {
+  background: var(--glass);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-strong {
+  background: var(--glass-strong);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-inset {
+  background: var(--glass-inset);
+  border: 1px solid var(--glass-border);
+}
+
+.tap-spring {
+  transition: transform 180ms var(--ease-spring), background-color 180ms ease, border-color 180ms ease, color 180ms ease, opacity 180ms ease;
+}
+
+.tap-spring:active:not(:disabled) {
+  transform: scale(0.965);
+}
+
+/* Safe-area helpers */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Skeleton shimmer */
+@keyframes glass-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-line {
+  position: relative;
+  overflow: hidden;
+  background: var(--glass-inset);
+  border-radius: 9999px;
+}
+
+.skeleton-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--glass-highlight), transparent);
+  animation: glass-shimmer 1.6s var(--ease-spring) infinite;
+}
+
+/* Smooth paragraph reveal */
+@keyframes para-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-para-reveal {
+  animation: para-reveal 280ms var(--ease-spring) both;
+}
+
+/* Particle burst for 👍/👎 */
+@keyframes particle-pop {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), var(--ty)) scale(0.25);
+  }
+}
+
+.particle-dot {
+  animation: particle-pop 460ms var(--ease-spring) forwards;
+}
+
+/* Animated SVG flow lines for DAG & Orbit */
+@keyframes dash-flow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.svg-dash-flow {
+  stroke-dasharray: 5 5;
+  animation: dash-flow 1.4s linear infinite;
+}
+
+@keyframes orbit-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 0.12;
+  }
+}
+
+.svg-pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: orbit-pulse 2.2s var(--ease-spring) infinite;
+}
+
+@keyframes reactor-breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.reactor-pulse {
+  animation: reactor-breathe 2.6s ease-in-out infinite;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--glass-border);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .animate-para-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "xmint-989910",
+  "description": "Orkestrator LLM multi-agen (Gemini & Groq) mobile-first dengan debat terstruktur, data langsung, perencana tugas, memori lokal, suara, dan visi.",
+  "requestFramePermissions": ["microphone", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
